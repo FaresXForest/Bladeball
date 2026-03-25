@@ -1,0 +1,727 @@
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local Lighting = game:GetService("Lighting")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+
+local Theme = {
+    Background = Color3.fromRGB(20, 15, 5),
+    Surface = Color3.fromRGB(40, 30, 10),
+    SurfaceLight = Color3.fromRGB(60, 45, 15),
+    Gold = Color3.fromRGB(255, 215, 0),
+    GoldDark = Color3.fromRGB(218, 165, 32),
+    GoldGlow = Color3.fromRGB(255, 223, 100),
+    Text = Color3.fromRGB(255, 255, 255),
+    TextDim = Color3.fromRGB(200, 180, 140),
+    Success = Color3.fromRGB(0, 255, 100),
+    Active = Color3.fromRGB(255, 215, 0),
+    Danger = Color3.fromRGB(255, 50, 50)
+}
+
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BladeBallHub"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = PlayerGui
+
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.new(0, 320, 0, 480)
+Main.Position = UDim2.new(0.5, -160, 0.5, -50)
+Main.BackgroundColor3 = Theme.Background
+Main.BorderSizePixel = 0
+Main.ClipsDescendants = true
+Main.Parent = ScreenGui
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 16)
+Corner.Parent = Main
+
+
+local Gradient = Instance.new("UIGradient")
+Gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 30, 10)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(60, 45, 15)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 30, 10))
+})
+Gradient.Rotation = 45
+Gradient.Parent = Main
+
+
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 60)
+TopBar.BackgroundColor3 = Theme.Surface
+TopBar.BorderSizePixel = 0
+TopBar.ZIndex = 10
+TopBar.Parent = Main
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 16)
+TopCorner.Parent = TopBar
+
+
+local Crown = Instance.new("TextLabel")
+Crown.Name = "Crown"
+Crown.Size = UDim2.new(0, 40, 0, 40)
+Crown.Position = UDim2.new(0, 15, 0.5, -20)
+Crown.BackgroundColor3 = Theme.Gold
+Crown.BackgroundTransparency = 0
+Crown.Text = "👑"
+Crown.TextColor3 = Color3.fromRGB(0, 0, 0)
+Crown.TextSize = 28
+Crown.Font = Enum.Font.GothamBold
+Crown.ZIndex = 11
+Crown.Parent = TopBar
+
+local CrownCorner = Instance.new("UICorner")
+CrownCorner.CornerRadius = UDim.new(1, 0)
+CrownCorner.Parent = Crown
+
+
+spawn(function()
+    local time = 0
+    while Crown and Crown.Parent do
+        time = time + 0.05
+        Crown.Position = UDim2.new(0, 15, 0.5, -20 + math.sin(time * 3) * 3)
+        Crown.Rotation = math.sin(time * 2) * 10
+        wait(0.03)
+    end
+end)
+
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(0, 180, 0, 25)
+Title.Position = UDim2.new(0, 65, 0, 8)
+Title.BackgroundTransparency = 1
+Title.Text = "FR HUB"
+Title.TextColor3 = Theme.Gold
+Title.TextSize = 20
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.ZIndex = 11
+Title.Parent = TopBar
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(0, 180, 0, 18)
+Subtitle.Position = UDim2.new(0, 65, 0, 32)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "Blade Ball Script"
+Subtitle.TextColor3 = Theme.GoldGlow
+Subtitle.TextSize = 11
+Subtitle.Font = Enum.Font.GothamSemibold
+Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+Subtitle.ZIndex = 11
+Subtitle.Parent = TopBar
+
+
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 35, 0, 35)
+MinBtn.Position = UDim2.new(1, -45, 0.5, -17)
+MinBtn.BackgroundColor3 = Theme.Gold
+MinBtn.Text = "−"
+MinBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+MinBtn.TextSize = 24
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.ZIndex = 11
+MinBtn.Parent = TopBar
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 8)
+MinCorner.Parent = MinBtn
+
+
+local TabContainer = Instance.new("Frame")
+TabContainer.Size = UDim2.new(1, -20, 0, 40)
+TabContainer.Position = UDim2.new(0, 10, 0, 68)
+TabContainer.BackgroundColor3 = Theme.Surface
+TabContainer.BorderSizePixel = 0
+TabContainer.ZIndex = 10
+TabContainer.Parent = Main
+
+local TabCorner = Instance.new("UICorner")
+TabCorner.CornerRadius = UDim.new(0, 10)
+TabCorner.Parent = TabContainer
+
+local TabLayout = Instance.new("UIListLayout")
+TabLayout.FillDirection = Enum.FillDirection.Horizontal
+TabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+TabLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+TabLayout.Padding = UDim.new(0, 10)
+TabLayout.Parent = TabContainer
+
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, -20, 1, -120)
+Content.Position = UDim2.new(0, 10, 0, 115)
+Content.BackgroundColor3 = Theme.Surface
+Content.BorderSizePixel = 0
+Content.ClipsDescendants = true
+Content.ZIndex = 10
+Content.Parent = Main
+
+local ContentCorner = Instance.new("UICorner")
+ContentCorner.CornerRadius = UDim.new(0, 12)
+ContentCorner.Parent = Content
+
+
+local Tabs = {}
+local CurrentTab = nil
+
+local function CreateTab(name)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0, 90, 0, 32)
+    Btn.BackgroundColor3 = Theme.SurfaceLight
+    Btn.Text = name
+    Btn.TextColor3 = Theme.TextDim
+    Btn.TextSize = 11
+    Btn.Font = Enum.Font.GothamBold
+    Btn.ZIndex = 11
+    Btn.Parent = TabContainer
+
+    local BC = Instance.new("UICorner")
+    BC.CornerRadius = UDim.new(0, 6)
+    BC.Parent = Btn
+
+    local Page = Instance.new("ScrollingFrame")
+    Page.Name = name.."Page"
+    Page.Size = UDim2.new(1, 0, 1, 0)
+    Page.BackgroundTransparency = 1
+    Page.ScrollBarThickness = 3
+    Page.ScrollBarImageColor3 = Theme.Gold
+    Page.Visible = false
+    Page.ZIndex = 10
+    Page.Parent = Content
+
+    local PL = Instance.new("UIListLayout")
+    PL.Padding = UDim.new(0, 10)
+    PL.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    PL.Parent = Page
+
+    local PP = Instance.new("UIPadding")
+    PP.PaddingTop = UDim.new(0, 15)
+    PP.PaddingBottom = UDim.new(0, 15)
+    PP.PaddingLeft = UDim.new(0, 15)
+    PP.PaddingRight = UDim.new(0, 15)
+    PP.Parent = Page
+
+    table.insert(Tabs, {Btn = Btn, Page = Page})
+
+    Btn.MouseButton1Click:Connect(function()
+        for _, t in pairs(Tabs) do
+            t.Page.Visible = false
+            TweenService:Create(t.Btn, TweenInfo.new(0.2), {
+                BackgroundColor3 = Theme.SurfaceLight,
+                TextColor3 = Theme.TextDim
+            }):Play()
+        end
+        Page.Visible = true
+        TweenService:Create(Btn, TweenInfo.new(0.2), {
+            BackgroundColor3 = Theme.Gold,
+            TextColor3 = Color3.fromRGB(0, 0, 0)
+        }):Play()
+        CurrentTab = Page
+    end)
+
+    return Page
+end
+
+
+local MainTab = CreateTab("MAIN")
+local CombatTab = CreateTab("MISC")
+local MiscTab = CreateTab("MORE")
+
+
+local AutoSpamActive = false
+local AutoClickActive = false
+local ProximitySpamActive = false
+local AntiLagActive = false
+local ESPActive = false
+local SpamLoop = nil
+local ProximityConnection = nil
+
+
+local function CreateToggle(parent, text, callback)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0, 280, 0, 45)
+    Btn.BackgroundColor3 = Theme.SurfaceLight
+    Btn.Text = text
+    Btn.TextColor3 = Theme.Text
+    Btn.TextSize = 12
+    Btn.Font = Enum.Font.GothamBold
+    Btn.ZIndex = 15
+    Btn.Parent = parent
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0, 10)
+    Corner.Parent = Btn
+
+    local Status = Instance.new("Frame")
+    Status.Size = UDim2.new(0, 10, 0, 10)
+    Status.Position = UDim2.new(1, -20, 0.5, -5)
+    Status.BackgroundColor3 = Theme.TextDim
+    Status.BorderSizePixel = 0
+    Status.ZIndex = 16
+    Status.Parent = Btn
+
+    local StatusCorner = Instance.new("UICorner")
+    StatusCorner.CornerRadius = UDim.new(1, 0)
+    StatusCorner.Parent = Status
+
+    local Active = false
+
+    Btn.MouseButton1Click:Connect(function()
+        Active = not Active
+        if Active then
+            TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Gold}):Play()
+            TweenService:Create(Status, TweenInfo.new(0.2), {BackgroundColor3 = Theme.Success}):Play()
+        else
+            TweenService:Create(Btn, TweenInfo.new(0.2), {BackgroundColor3 = Theme.SurfaceLight}):Play()
+            TweenService:Create(Status, TweenInfo.new(0.2), {BackgroundColor3 = Theme.TextDim}):Play()
+        end
+        callback(Active)
+    end)
+
+    return Btn
+end
+
+
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Balls = Workspace:WaitForChild("Balls")
+
+
+local function VerifyBall(Ball)
+    return Ball:IsA("BasePart") and Ball:IsDescendantOf(Balls) and Ball:GetAttribute("realBall") == true
+end
+
+
+local function MobileParry()
+    local screenSize = workspace.CurrentCamera.ViewportSize
+    local centerX = screenSize.X / 2
+    local centerY = screenSize.Y / 2
+    VirtualInputManager:SendTouchEvent(1, 0, centerX, centerY)
+    VirtualInputManager:SendTouchEvent(1, 2, centerX, centerY)
+end
+
+
+local function PCParry()
+    Remotes:WaitForChild("ParryButtonPress"):Fire()
+end
+
+
+local function Parry()
+    local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
+    if isMobile then
+        pcall(MobileParry)
+    else
+        pcall(PCParry)
+    end
+end
+
+
+
+
+CreateToggle(CombatTab, "Auto Spam", function(active)
+    AutoSpamActive = active
+    
+    if active then
+        SpamLoop = spawn(function()
+            while AutoSpamActive do
+                Parry()
+                wait(0.001) 
+            end
+        end)
+    else
+        SpamLoop = nil
+    end
+end)
+
+
+CreateToggle(MainTab, "AUTO PARRY TRIAL MODE", function(active)
+    if active then
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/ook314745-svg/BALL-/refs/heads/main/Bld"))()
+    end
+end)
+CreateToggle(MainTab, "ملاحظة لو شغلت TRIAL مميزات الذهبي ممكن تعطل", function(active)
+    if active then
+print("hi")
+    end
+end)
+
+CreateToggle(MainTab, "Auto Click", function(active)
+    AutoClickActive = active
+    
+    if active then
+        spawn(function()
+            while AutoClickActive do
+                pcall(function()
+                    mouse1click()
+                end)
+                wait(0.001)
+            end
+        end)
+    end
+end)
+
+
+CreateToggle(CombatTab, "AUTO Parry", function(active)
+
+
+    ProximitySpamActive = active
+    
+    if active then
+       
+        local Spamming = false
+        
+        ProximityConnection = RunService.RenderStepped:Connect(function()
+            if not ProximitySpamActive then return end
+            
+            local char = LocalPlayer.Character
+            if not char or not char:FindFirstChild("HumanoidRootPart") then 
+                Spamming = false
+                return 
+            end
+            
+            local playerPos = char.HumanoidRootPart.Position
+            local closestDistance = math.huge
+            
+            
+            for _, ball in pairs(Balls:GetChildren()) do
+                if VerifyBall(ball) and ball:IsA("BasePart") then
+                    local distance = (ball.Position - playerPos).Magnitude
+                    if distance < closestDistance then
+                        closestDistance = distance
+                    end
+                end
+            end
+            
+           
+            if closestDistance <= 35 then
+                Spamming = true
+            else
+                Spamming = false
+            end
+        end)
+        
+        
+        spawn(function()
+            while ProximitySpamActive do
+                if Spamming then
+                    Parry()
+                    wait(0.001) 
+                else
+                    wait(0.1)  
+                end
+            end
+        end)
+        
+    else
+        if ProximityConnection then
+            ProximityConnection:Disconnect()
+            ProximityConnection = nil
+        end
+    end
+end)
+
+CreateToggle(CombatTab, "AUTO ParryV2", function(active)
+    ProximitySpamActive = active
+    
+    if active then
+        ProximityConnection = RunService.RenderStepped:Connect(function()
+            if not ProximitySpamActive then return end
+            
+            local char = LocalPlayer.Character
+            if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+            
+            local playerPos = char.HumanoidRootPart.Position
+            local closestBall = nil
+            local closestDistance = math.huge
+            
+            
+            for _, ball in pairs(Balls:GetChildren()) do
+                if VerifyBall(ball) and ball:IsA("BasePart") then
+                    local distance = (ball.Position - playerPos).Magnitude
+                    if distance < closestDistance then
+                        closestDistance = distance
+                        closestBall = ball
+                    end
+                end
+            end
+            
+            
+            if closestBall and closestDistance <= 40 then
+                Parry()
+            end
+        end)
+    else
+        if ProximityConnection then
+            ProximityConnection:Disconnect()
+            ProximityConnection = nil
+        end
+    end
+end)
+
+CreateToggle(CombatTab, "AUTO ParryV3", function(active)
+
+
+
+    ProximitySpamActive = active
+    
+    if active then
+        ProximityConnection = RunService.RenderStepped:Connect(function()
+            if not ProximitySpamActive then return end
+            
+            local char = LocalPlayer.Character
+            if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+            
+            local playerPos = char.HumanoidRootPart.Position
+            local closestBall = nil
+            local closestDistance = math.huge
+            
+            
+            for _, ball in pairs(Balls:GetChildren()) do
+                if VerifyBall(ball) and ball:IsA("BasePart") then
+                    local distance = (ball.Position - playerPos).Magnitude
+                    if distance < closestDistance then
+                        closestDistance = distance
+                        closestBall = ball
+                    end
+                end
+            end
+            
+            
+            if closestBall and closestDistance <= 30 then
+                
+                for i = 1, 5 do  
+                    Parry()
+                    wait(0.001)  
+                end
+            end
+        end)
+    else
+        if ProximityConnection then
+            ProximityConnection:Disconnect()
+            ProximityConnection = nil
+        end
+    end
+end)
+
+
+
+CreateToggle(MainTab, "Anti-Lag", function(active)
+    AntiLagActive = active
+    
+    if active then
+        
+        for _, v in pairs(Lighting:GetChildren()) do
+            if v:IsA("BlurEffect") or v:IsA("BloomEffect") or v:IsA("ColorCorrectionEffect") then
+                v:Destroy()
+            end
+        end
+        
+        
+        settings().Rendering.QualityLevel = 1
+        
+        
+        for _, v in pairs(Workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") then
+                v:Destroy()
+            end
+        end
+        
+        
+        spawn(function()
+            while AntiLagActive do
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:IsA("ParticleEmitter") or v:IsA("Trail") then
+                        v:Destroy()
+                    end
+                end
+                wait(1)
+            end
+        end)
+    end
+end)
+
+
+CreateToggle(MiscTab, "Ball ESP + Distance", function(active)
+    ESPActive = active
+    
+    if active then
+        
+        for _, gui in pairs(PlayerGui:GetDescendants()) do
+            if gui.Name == "BallESP" then
+                gui:Destroy()
+            end
+        end
+        
+        
+        local function UpdateESP()
+            if not ESPActive then return end
+            
+            local char = LocalPlayer.Character
+            if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+            
+            for _, ball in pairs(Balls:GetChildren()) do
+                if VerifyBall(ball) and ball:IsA("BasePart") then
+                    local esp = ball:FindFirstChild("BallESP")
+                    if not esp then
+                        esp = Instance.new("BillboardGui")
+                        esp.Name = "BallESP"
+                        esp.Size = UDim2.new(0, 150, 0, 60)
+                        esp.AlwaysOnTop = true
+                        esp.Parent = ball
+                        
+                        local label = Instance.new("TextLabel")
+                        label.Name = "DistanceLabel"
+                        label.Size = UDim2.new(1, 0, 1, 0)
+                        label.BackgroundTransparency = 1
+                        label.TextColor3 = Theme.Gold
+                        label.TextSize = 16
+                        label.Font = Enum.Font.GothamBold
+                        label.Parent = esp
+                    end
+                    
+                    local distance = math.floor((ball.Position - char.HumanoidRootPart.Position).Magnitude)
+                    local label = esp:FindFirstChild("DistanceLabel")
+                    if label then
+                        label.Text = "⚠ BALL\\n" .. distance .. "m"
+                        
+                        
+                        if distance <= 10 then
+                            label.TextColor3 = Theme.Danger   
+                        elseif distance <= 20 then
+                            label.TextColor3 = Theme.Gold    
+                        else
+                            label.TextColor3 = Theme.Success
+                        end
+                    end
+                end
+            end
+        end
+        
+        
+        spawn(function()
+            while ESPActive do
+                UpdateESP()
+                wait(0.1)
+            end
+        end)
+        
+        
+        Balls.ChildAdded:Connect(function(ball)
+            if ESPActive and VerifyBall(ball) then
+                wait(0.5)
+                UpdateESP()
+            end
+        end)
+    else
+        
+        for _, gui in pairs(PlayerGui:GetDescendants()) do
+            if gui.Name == "BallESP" then
+                gui:Destroy()
+            end
+        end
+    end
+end)
+
+
+local CreditsText = Instance.new("TextLabel")
+CreditsText.Size = UDim2.new(1, 0, 0, 35)
+CreditsText.BackgroundTransparency = 1
+CreditsText.Text = "FR HUB^-^"
+CreditsText.TextColor3 = Theme.Gold
+CreditsText.TextSize = 16
+CreditsText.Font = Enum.Font.GothamBold
+CreditsText.Parent = MiscTab
+
+local DevText = Instance.new("TextLabel")
+DevText.Size = UDim2.new(1, 0, 0, 25)
+DevText.Position = UDim2.new(0, 0, 0, 40)
+DevText.BackgroundTransparency = 1
+DevText.Text = "المطور: العم فارس"
+DevText.TextColor3 = Theme.Text
+DevText.TextSize = 12
+DevText.Font = Enum.Font.GothamSemibold
+DevText.Parent = MiscTab
+
+local ZairosText = Instance.new("TextLabel")
+ZairosText.Size = UDim2.new(1, 0, 0, 25)
+ZairosText.Position = UDim2.new(0, 0, 0, 70)
+ZairosText.BackgroundTransparency = 1
+ZairosText.Text = "الهدف: لايك و فولو"
+ZairosText.TextColor3 = Theme.TextDim
+ZairosText.TextSize = 11
+ZairosText.Font = Enum.Font.Gotham
+ZairosText.Parent = MiscTab
+
+
+if Tabs[1] then
+    Tabs[1].Page.Visible = true
+    Tabs[1].Btn.BackgroundColor3 = Theme.Gold
+    Tabs[1].Btn.TextColor3 = Color3.fromRGB(0, 0, 0)
+    CurrentTab = Tabs[1].Page
+end
+
+
+local Dragging = false
+local DragStart, StartPos = nil, nil
+
+TopBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = true
+        DragStart = input.Position
+        StartPos = Main.Position
+    end
+end)
+
+TopBar.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        Dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if Dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - DragStart
+        Main.Position = UDim2.new(StartPos.X.Scale, StartPos.X.Offset + delta.X, StartPos.Y.Scale, StartPos.Y.Offset + delta.Y)
+    end
+end)
+
+
+local Minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    Minimized = not Minimized
+    if Minimized then
+        TweenService:Create(Main, TweenInfo.new(0.3), {Size = UDim2.new(0, 320, 0, 60)}):Play()
+        TabContainer.Visible = false
+        Content.Visible = false
+        MinBtn.Text = "+"
+    else
+        TweenService:Create(Main, TweenInfo.new(0.3), {Size = UDim2.new(0, 320, 0, 480)}):Play()
+        TabContainer.Visible = true
+        Content.Visible = true
+        MinBtn.Text = "−"
+    end
+end)
+
+
+Main.Size = UDim2.new(0, 0, 0, 0)
+Main.Visible = false
+wait(0.2)
+Main.Visible = true
+TweenService:Create(Main, TweenInfo.new(0.5, Enum.EasingStyle.Back), {
+    Size = UDim2.new(0, 320, 0, 480)
+}):Play()
+
+
+
